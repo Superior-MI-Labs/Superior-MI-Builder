@@ -1,0 +1,40 @@
+name: Architecture proposal
+description: Propose a change to a frozen or cross-cutting Builder contract.
+title: "architecture: "
+labels: ["architecture"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Executable problem
+      description: What requirement cannot be represented cleanly today?
+    validations:
+      required: true
+  - type: textarea
+    id: owner
+    attributes:
+      label: Owning layer
+      description: Which existing authority should own the solution, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Compare at least two approaches, including the smallest change.
+    validations:
+      required: true
+  - type: textarea
+    id: invariants
+    attributes:
+      label: Invariants affected
+      description: Address System IR authority, GraphDelta, state ownership, effects, determinism, canonical schemas and provider policy as applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: falsification
+    attributes:
+      label: Falsification plan
+      description: What tests would prove the proposal wrong or unsafe?
+    validations:
+      required: true

@@ -1,0 +1,37 @@
+name: Bug report
+description: Report a reproducible Builder defect with exact evidence.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed behavior
+      description: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected invariant or behavior
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Include the smallest command/test sequence that reproduces the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Attach or reference failure evidence from scripts/collect-failure-evidence.sh when possible.
+  - type: checkboxes
+    id: discipline
+    attributes:
+      label: Checks
+      options:
+        - label: I have not worked around the problem by adding a parallel authority or mutation path.
+          required: true

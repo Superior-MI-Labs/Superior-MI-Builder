@@ -1,73 +1,136 @@
+<div align="center">
+
 # Superior MI Builder
 
-Superior MI Builder is the typed construction substrate for composing, verifying, lowering, and executing machine-readable system graphs.
+**A typed construction substrate for machine-readable systems.**
 
-The repository is intentionally small at R1. It is not an operating system, agent framework, model runtime, or visual node editor. It defines the substrate those systems can later use.
+**R1 QUALIFIED** · Rust 1.98.1 · System IR → GraphDelta → verification → Core IR → deterministic runtime
 
-Start with `AGENTS.md`, then `ARCHITECTURE.md`, then `docs/status/CURRENT.md`.
+</div>
 
-## Current architecture checkpoint
-Wave 1 established typed semantic identities, contracts, capabilities, effects, state definitions, structural value types, and canonical semantic documents.
+Superior MI Builder lets software, agents, and future AI systems compose and modify typed system graphs without turning generated source code into the primary construction mechanism.
 
-Wave 2 added content-addressed module manifests, one immutable Definition Registry, canonical SystemGraph composition, exact manifest pinning, graph revisions, and transactional GraphDelta.
+R1 is intentionally a substrate. It is not an operating system, a general agent framework, a model runtime, or a visual node editor. It provides the structural and execution contracts those systems can build on.
 
-Wave 3 added deterministic semantic verification/provider resolution.
+## R1 status
 
-Wave 4 established the first executable projection:
-- immutable content-pinned `reference_core` module artifacts;
-- typed Core SSA values and canonical `CoreProgram`;
-- deterministic System IR -> Core lowering;
-- reference execution with instance-local state;
-- explicit effect-host authority;
-- cancellation and state/effect receipts;
-- exact compiled-program trace identity and effect replay.
+**Builder R1 completed all 8 planned waves (0–7) and passed destructive qualification on September 27, 2026.**
 
-See `docs/contracts/SEMANTIC_CORE_R1.md`, `docs/contracts/SYSTEM_IR_R1.md`, `docs/contracts/VERIFIER_RESOLVER_R1.md`, and `docs/contracts/CORE_IR_RUNTIME_R1.md`.
+The final gate proved deterministic graph histories, stale-revision rejection, exact artifact identity, state isolation, explicit effect authority, safe simulation, runtime fault receipts, replay, and the clean-room fresh-agent endpoint. The clean-room agent correctly stops with `ToolsmithRequired` when a requested capability is unavailable instead of fabricating one.
 
-Wave 5 adds the first construction library without creating a Construction IR:
-- `LinearDataPipeline` expands deterministic typed chains;
-- `IndependentReplicas` expands reusable closed module copies while preserving instance-local state;
-- `ExplicitEffectInstance` expands one instance plus caller-named effect grants;
-- all recipes produce ordinary `GraphDelta` and use the unchanged verifier/lowering/runtime pipeline.
+See [`docs/releases/R1.md`](docs/releases/R1.md) for the release record and [`docs/status/CURRENT.md`](docs/status/CURRENT.md) for current repository status.
 
-See `docs/contracts/CONSTRUCTION_LIBRARY_R1.md` and `patterns/` for the frozen Wave 5 boundary.
+## The idea
 
-Wave 6 adds the bounded AI Builder surface without creating a new authority:
-- deterministic bounded catalog discovery over the existing `DefinitionRegistry`;
-- explicit capability availability / `ToolsmithRequired`;
-- construction requests that still yield only ordinary `GraphDelta`;
-- verified apply and side-effect-free reference simulation through `smi-cli`;
-- strict versioned JSON transport for external agents.
-
-See `docs/contracts/AI_BUILDER_SURFACE_R1.md`.
-
-Wave 7 is the final planned Builder R1 wave. It performs destructive qualification rather than normal feature expansion:
-- seeded GraphDelta histories and canonical replay/atomicity checks;
-- transport/artifact corruption and authority-boundary audits;
-- runtime fault/replay/state/effect qualification;
-- a clean-room fresh-agent R1 proof;
-- release-mode scale/timing evidence.
-
-The clean-room proof exposed one genuine Core expressiveness gap: a bounded queue could not be implemented honestly with the Wave 4 operations. R1 therefore adds one typed `ListPushBoundedDropOldest` Core operation and advances the Core-module document schema to v2. No new System IR authority or queue subsystem is introduced.
-
-The final R1 qualification command is:
-
-```bash
-./scripts/qualify-r1.sh
+```mermaid
+flowchart LR
+    I[Intent] --> B[AI Builder]
+    B --> D[GraphDelta]
+    D --> S[System IR]
+    S --> V[Verifier / Resolver]
+    V --> C[Core IR]
+    C --> R[Reference Runtime]
+    R --> E[Events / Evidence]
+    E --> Q[Qualification]
+    Q -. proposed change .-> D
 ```
 
-There is no planned Wave 8 for Builder R1. Failed qualification repairs the owning layer and repeats Wave 7.
+The central rule is simple: **there is one structural authority and one structural write path.**
 
+- `DefinitionRegistry` owns immutable semantic and module definitions.
+- `SystemGraph` owns canonical structural composition.
+- `GraphDelta` is the only structural mutation path.
+- `CoreProgram` is derived executable representation, never structural truth.
+- `ReferenceRuntime` owns execution state and deterministic traces.
+- `EffectHost` is the explicit boundary for external authority.
+- AI Builder can inspect, propose, verify, simulate, and apply through those same contracts. It has no privileged graph or runtime path.
 
-## Verification
+## What R1 contains
 
-The canonical release gate is:
+| Layer | Responsibility |
+| --- | --- |
+| Semantic Core | Typed identities, versions, contracts, capabilities, effects, state definitions, structural value types |
+| System IR | Content-pinned modules, routes, capability bindings, explicit effect grants, graph revisions |
+| Verifier / Resolver | Exact type closure, contract/effect/state validation, deterministic capability resolution |
+| Core IR | Derived typed SSA-style executable representation |
+| Reference Runtime | Deterministic execution, instance-local state, effects, cancellation, traces and receipts |
+| Construction Library | Canonical recipes that disappear into ordinary `GraphDelta` |
+| AI Builder Surface | Bounded discovery, capability/toolsmith decisions, proposals, verification, safe simulation, apply |
+| Qualification | Randomized histories, fault injection, replay, authority audits and clean-room proof |
+
+## Quick verification
+
+The project pins its release toolchain. From the repository root:
 
 ```bash
 ./scripts/bootstrap-check.sh
-./scripts/pre-submit.sh
+./scripts/qualify-r1.sh
 ```
 
-`./scripts/verify.sh` runs the same pre-submit gate and prints `VERIFY: PASS` only after it succeeds. The repository pins the exact Rust release used for qualification; floating `stable` is not a release contract.
+A qualified tree ends with:
 
-If verification fails on the development machine, run `./scripts/collect-failure-evidence.sh`; it writes an exact-source diagnostic ZIP to `~/Downloads`.
+```text
+R1 QUALIFICATION: PASS
+Builder R1 has reached the planned Wave 7 release checkpoint.
+```
+
+Normal development verification uses:
+
+```bash
+./scripts/verify.sh
+```
+
+If a gate fails, capture exact-source evidence instead of patching from terminal snippets:
+
+```bash
+./scripts/collect-failure-evidence.sh
+```
+
+## Repository map
+
+```text
+crates/smi-ir/        canonical semantic and structural representations
+crates/smi-compiler/  verifier, resolver, lowering, construction and Builder logic
+crates/smi-runtime/   deterministic reference execution
+crates/smi-cli/       external Builder transport and orchestration
+patterns/             documented construction recipes
+docs/contracts/       frozen R1 contracts
+docs/decisions/       architecture decision records
+docs/verification/    qualification lineage and evidence rules
+skills/                bounded agent workflow instructions
+```
+
+For a fresh agent or contributor, read in this order:
+
+1. [`AGENTS.md`](AGENTS.md)
+2. [`ARCHITECTURE.md`](ARCHITECTURE.md)
+3. [`docs/status/CURRENT.md`](docs/status/CURRENT.md)
+4. [`docs/releases/R1.md`](docs/releases/R1.md)
+5. The contract/ADR for the layer you intend to change
+
+## Design rules
+
+Builder R1 deliberately prefers a small number of hard invariants over broad convenience APIs:
+
+- one owner per responsibility;
+- one structural write path;
+- immutable/content-addressed definitions and artifacts;
+- explicit effects and state ownership;
+- no implicit provider guessing when multiple providers exist;
+- no implicit type coercion in R1;
+- deterministic canonical serialization and revisions;
+- failed changes are atomic;
+- missing capability becomes `ToolsmithRequired`, not fabricated source;
+- complexity must be earned by executable evidence.
+
+## What comes next
+
+Builder R1 is now a stable substrate. The next program should **use it rather than expand it reflexively**.
+
+A strong first target is a model execution/integration layer where multiple stacks can provide the same typed capability: llama.cpp, Transformers/PyTorch, ONNX Runtime, AIR, speech recognition, TTS, and later specialized CUDA backends. Builder would continue to own structure while environment discovery and deployment planning choose which provider module should be instantiated for a particular machine.
+
+The working architecture is in [`docs/next/MODEL_EXECUTION_FABRIC_R0.md`](docs/next/MODEL_EXECUTION_FABRIC_R0.md).
+
+## License
+
+Apache-2.0. See [`LICENSE`](LICENSE).
