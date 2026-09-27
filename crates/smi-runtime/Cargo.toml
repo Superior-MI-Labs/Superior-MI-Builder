@@ -1,0 +1,11 @@
+[package]
+name = "smi-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+smi-ir = { path = "../smi-ir" }
+
+[lints]
+workspace = true

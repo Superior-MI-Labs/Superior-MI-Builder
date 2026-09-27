@@ -1,0 +1,10 @@
+/target
+*.swp
+*.tmp
+.DS_Store
+.idea/
+.vscode/
+graphify-out/
+
+__pycache__/
+*.pyc
