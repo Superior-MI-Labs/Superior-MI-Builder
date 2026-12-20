@@ -103,3 +103,7 @@ Do not silently redefine terms in `ARCHITECTURE.md`.
 
 ## Definition of done
 A task is not done until code, tests, diagnostics, documentation, and current-state handoff agree. If verification cannot run, record exactly why and do not report PASS.
+
+## Shared coding practice
+
+For coding and documentation maintenance, use the [Superior MI agent-assisted engineering standard](https://github.com/Superior-MI-Labs/.github/blob/main/docs/architecture/AGENT-CODING.md). Keep this repository's existing owner, verification and release gates; use focused context, reproducible acceptance evidence and exact-revision review.
